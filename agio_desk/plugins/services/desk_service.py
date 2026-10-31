@@ -1,5 +1,6 @@
 import logging
 import os
+import sys
 
 from agio.core.events import emit
 from agio.core.plugins.base_service import ServicePlugin
@@ -22,11 +23,15 @@ class DeskService(ServicePlugin):
                  menu_name='tray_menu',
                  app_name='desk')
     def open_settings(self, *args, **kwargs):
+        envs = {}
+        if sys.platform.startswith('linux'):
+            envs.setdefault('QT_QPA_PLATFORM', 'xcb')
+
         launching.exec_agio_command(
             args=['settings-ui'],
             workspace=None,
             detached=os.name != 'nt',  # fix for windows
             non_blocking=os.name == 'nt',
             new_console=False,
-            envs={'QT_QPA_PLATFORM': 'xcb'}
+            envs=envs
         )
